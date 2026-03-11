@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Safari Ride Admin Panel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:Arial; background:#0f172a; color:white; text-align:center;}
+table{margin:auto; border-collapse:collapse; width:95%; margin-top:20px;}
+th,td{border:1px solid white; padding:8px; text-align:center;}
+th{background:#16a34a;}
+input{padding:5px;margin:10px;width:200px;}
+button{padding:5px 10px;margin:5px; cursor:pointer;}
+a{color:#16a34a;}
+</style>
+</head>
+<body>
+
+<h1>Safari Ride Admin Panel</h1>
+
+<input type="text" id="searchTicket" placeholder="Search Ticket Number">
+<button onclick="searchBooking()">Search</button>
+<button onclick="showAll()">Show All</button>
+<button onclick="downloadAllPDF()">Download All as PDF</button>
+
+<table>
+<thead>
+<tr>
+<th>Ticket No</th><th>Name</th><th>Gender</th><th>Route</th><th>Seats</th>
+<th>Departure</th><th>Arrival</th><th>Date</th><th>Bus</th><th>Payment</th><th>Fare</th><th>Delete</th>
+</tr>
+</thead>
+<tbody id="adminTable"></tbody>
+</table>
+
+<p><a href="index.html">Back to Booking Page</a></p>
+
+<script>
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+function renderTable(data){
+  const table=document.getElementById("adminTable");
+  table.innerHTML="";
+  data.forEach((b,index)=>{
+    let row=document.createElement("tr");
+    row.innerHTML=`<td>${b.ticketNumber}</td>
+                   <td>${b.name}</td>
+                   <td>${b.gender}</td>
+                   <td>${b.destination}</td>
+                   <td>${b.seats.join(", ")}</td>
+                   <td>${b.departure}</td>
+                   <td>${b.arrival}</td>
+                   <td>${b.date}</td>
+                   <td>${b.busNumber}</td>
+                   <td>${b.payment}</td>
+                   <td>${b.fare}</td>
+                   <td><button onclick="deleteBooking(${index})">Delete</button></td>`;
+    table.appendChild(row);
+  });
+}
+
+function deleteBooking(index){
+  bookings.splice(index,1);
+  localStorage.setItem("bookings",JSON.stringify(bookings));
+  renderTable(bookings);
+}
+
+function searchBooking(){
+  const searchVal=document.getElementById("searchTicket").value.toUpperCase();
+  const filtered=bookings.filter(b=>b.ticketNumber.toUpperCase()===searchVal);
+  renderTable(filtered);
+}
+
+function showAll(){ renderTable(bookings); }
+
+function downloadAllPDF(){
+  const { jsPDF } = window.jspdf;
+  let doc=new jsPDF();
+  doc.setFontSize(18); doc.text("All Safari Ride Bookings",20,20);
+  doc.setFontSize(12);
+  let y=40;
+  bookings.forEach(b=>{
+    doc.text(`Ticket: ${b.ticketNumber} | Name: ${b.name} | Gender: ${b.gender} | Route: ${b.destination}`,20,y);
+    y+=10;
+    doc.text(`Seats: ${b.seats.join(", ")} | Departure: ${b.departure} | Arrival: ${b.arrival} | Date: ${b.date} | Bus: ${b.busNumber}`,20,y);
+    y+=10;
+    doc.text(`Payment: ${b.payment} | Fare: ${b.fare}`,20,y);
+    y+=15;
+    if(y>270){doc.addPage();y=20;}
+  });
+  doc.save("AllBookings.pdf");
+}
+
+renderTable(bookings);
+</script>
+
+</body>
+</html>

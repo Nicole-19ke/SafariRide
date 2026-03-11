@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Safari Ride Bus Booking</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body{font-family:Arial; background:#0f172a; color:white; text-align:center; margin:0;}
+        header{background:#16a34a; padding:20px; font-size:26px;}
+        .container{background:white; color:black; width:90%; max-width:1000px; margin:auto; margin-top:30px; padding:25px; border-radius:10px;}
+        input, select{width:80%; padding:10px; margin:10px; border-radius:5px; border:1px solid #ccc;}
+        button{padding:12px 20px; background:#16a34a; color:white; border:none; border-radius:5px; cursor:pointer;}
+        button:hover{background:#15803d;}
+        .bus{display:flex; flex-direction:column; align-items:center; margin-top:20px;}
+        .row{display:flex; margin:5px;}
+        .seat{width:45px; height:45px; background:#22c55e; margin:4px; display:flex; align-items:center; justify-content:center; border-radius:6px; cursor:pointer; color:white; font-size:12px;}
+        .selected{background:orange;}
+        .aisle{width:30px;}
+        .driver{background:#64748b; width:50px; height:45px; display:flex; align-items:center; justify-content:center; border-radius:6px; margin-bottom:5px;}
+        .ticket{margin-top:25px; padding:20px; border:2px dashed black; display:none; background:#f1f5f9; color:black;}
+    </style>
+</head>
+<body>
+
+<header>Safari Ride Bus Booking System</header>
+<div class="container">
+
+<h2>Passenger Details</h2>
+
+<input type="text" id="name" placeholder="Passenger Name">
+
+<select id="gender">
+<option value="">Select Gender</option>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+<option value="Other">Other</option>
+</select>
+
+<select id="destination">
+<option value="">Select Destination</option>
+<option value="1500" data-time="6">Mombasa</option>
+<option value="600" data-time="2">Nakuru</option>
+<option value="300" data-time="1">Limuru</option>
+<option value="1200" data-time="6">Kisumu</option>
+<option value="1300" data-time="7">Kakamega</option>
+<option value="1400" data-time="8">Bungoma</option>
+</select>
+
+<input type="date" id="date">
+
+<select id="departure">
+<option value="">Select Departure Time</option>
+<option value="08:00">08:00</option>
+<option value="10:00">10:00</option>
+<option value="14:00">14:00</option>
+<option value="17:00">17:00</option>
+<option value="22:00">22:00</option>
+</select>
+
+<select id="busNumber">
+<option value="">Select Bus Number</option>
+<option value="1">Bus 1</option>
+<option value="2">Bus 2</option>
+<option value="3">Bus 3</option>
+</select>
+
+<select id="payment">
+<option value="">Select Payment Method</option>
+<option value="M-Pesa">M-Pesa</option>
+<option value="Cash">Cash</option>
+<option value="Card">Card</option>
+</select>
+
+<h2>Select Seats</h2>
+<div class="bus" id="bus"></div>
+
+<button onclick="generateTicket()">Book Ticket</button>
+
+<div class="ticket" id="ticket">
+<h2>Safari Ride Ticket</h2>
+<p id="ticketNumber"></p>
+<p id="tname"></p>
+<p id="tgender"></p>
+<p id="troute"></p>
+<p id="tbus"></p>
+<p id="tseats"></p>
+<p id="tdeparture"></p>
+<p id="tarrival"></p>
+<p id="tdate"></p>
+<p id="tpayment"></p>
+<p id="tfare"></p>
+<button onclick="downloadPDF()">Download Ticket (PDF)</button>
+</div>
+
+<p><a href="login.html" style="color:#16a34a;">Go to Admin Panel</a></p>
+
+</div>
+
+<script>
+const bus=document.getElementById("bus");
+let selectedSeats=[];
+
+// Driver seat
+const driverDiv=document.createElement("div");
+driverDiv.classList.add("driver");
+driverDiv.innerText="D";
+bus.appendChild(driverDiv);
+
+let seatNumber=1;
+
+// 60 seats
+for(let r=0;r<12;r++){
+  const row=document.createElement("div");
+  row.classList.add("row");
+  for(let i=0;i<2;i++){
+    let currentSeat=seatNumber;
+    let seat=document.createElement("div");
+    seat.classList.add("seat");
+    seat.innerText=currentSeat;
+    seat.onclick=function(){
+      if(seat.classList.contains("selected")){
+        seat.classList.remove("selected");
+        selectedSeats=selectedSeats.filter(s=>s!=currentSeat);
+      }else{
+        seat.classList.add("selected");
+        selectedSeats.push(currentSeat);
+      }
+    };
+    row.appendChild(seat);
+    seatNumber++;
+  }
+  let aisle=document.createElement("div");
+  aisle.classList.add("aisle");
+  row.appendChild(aisle);
+  for(let i=0;i<3;i++){
+    let currentSeat=seatNumber;
+    let seat=document.createElement("div");
+    seat.classList.add("seat");
+    seat.innerText=currentSeat;
+    seat.onclick=function(){
+      if(seat.classList.contains("selected")){
+        seat.classList.remove("selected");
+        selectedSeats=selectedSeats.filter(s=>s!=currentSeat);
+      }else{
+        seat.classList.add("selected");
+        selectedSeats.push(currentSeat);
+      }
+    };
+    row.appendChild(seat);
+    seatNumber++;
+  }
+  bus.appendChild(row);
+}
+
+// Ticket number generator
+function generateTicketNumber(){
+  let chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let result="";
+  for(let i=0;i<8;i++){
+    result+=chars.charAt(Math.floor(Math.random()*chars.length));
+  }
+  return result;
+}
+
+// Payment simulation
+function simulatePayment(paymentMethod){
+    let success=Math.random()>0.1;
+    if(success){
+        alert(paymentMethod + " Payment Successful!");
+        return true;
+    }else{
+        alert(paymentMethod + " Payment Failed. Try again.");
+        return false;
+    }
+}
+
+function generateTicket(){
+  let name=document.getElementById("name").value;
+  let gender=document.getElementById("gender").value;
+  let dest=document.getElementById("destination");
+  let date=document.getElementById("date").value;
+  let depart=document.getElementById("departure").value;
+  let busNumber=document.getElementById("busNumber").value;
+  let payment=document.getElementById("payment").value;
+
+  if(name==""||gender==""||dest.value==""||date==""||depart==""||payment==""||selectedSeats.length==0||busNumber==""){
+    alert("Please fill all details and select seats");
+    return;
+  }
+
+  if(!simulatePayment(payment)) return;
+
+  let travelHours=parseInt(dest.options[dest.selectedIndex].dataset.time);
+  let departHour=parseInt(depart.split(":")[0]);
+  let departMin=parseInt(depart.split(":")[1]);
+  let arrivalHour=(departHour+travelHours)%24;
+  let arrival=(arrivalHour<10?'0':'')+arrivalHour+":"+ (departMin<10?'0':'')+departMin;
+  let totalFare=dest.value*selectedSeats.length;
+  let ticketNum=generateTicketNumber();
+
+  // Save booking
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  bookings.push({
+    ticketNumber: ticketNum,
+    name: name,
+    gender: gender,
+    destination: dest.options[dest.selectedIndex].text,
+    seats: selectedSeats,
+    departure: depart,
+    arrival: arrival,
+    date: date,
+    busNumber: busNumber,
+    payment: payment,
+    fare: totalFare
+  });
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  document.getElementById("ticket").style.display="block";
+  document.getElementById("ticketNumber").innerText="Ticket Number: "+ticketNum;
+  document.getElementById("tname").innerText="Passenger: "+name;
+  document.getElementById("tgender").innerText="Gender: "+gender;
+  document.getElementById("troute").innerText="Route: Nairobi - "+dest.options[dest.selectedIndex].text;
+  document.getElementById("tbus").innerText="Bus Number: "+busNumber;
+  document.getElementById("tseats").innerText="Seats: "+selectedSeats.join(", ");
+  document.getElementById("tdeparture").innerText="Departure: "+depart;
+  document.getElementById("tarrival").innerText="Estimated Arrival: "+arrival;
+  document.getElementById("tdate").innerText="Travel Date: "+date;
+  document.getElementById("tpayment").innerText="Payment Method: "+payment;
+  document.getElementById("tfare").innerText="Total Fare: KSh "+totalFare;
+}
+
+function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  let doc=new jsPDF();
+  doc.setFontSize(18);
+  doc.text("Safari Ride Bus Ticket",20,20);
+  doc.setFontSize(12);
+  doc.text(document.getElementById("ticketNumber").innerText,20,40);
+  doc.text(document.getElementById("tname").innerText,20,50);
+  doc.text(document.getElementById("tgender").innerText,20,60);
+  doc.text(document.getElementById("troute").innerText,20,70);
+  doc.text(document.getElementById("tbus").innerText,20,80);
+  doc.text(document.getElementById("tseats").innerText,20,90);
+  doc.text(document.getElementById("tdeparture").innerText,20,100);
+  doc.text(document.getElementById("tarrival").innerText,20,110);
+  doc.text(document.getElementById("tdate").innerText,20,120);
+  doc.text(document.getElementById("tpayment").innerText,20,130);
+  doc.text(document.getElementById("tfare").innerText,20,140);
+  doc.save("SafariRideTicket.pdf");
+}
+</script>
+
+</body>
+</html>

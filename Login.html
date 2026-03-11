@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Login - Safari Ride</title>
+<style>
+body{
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+.container{
+    background:#1e293b;
+    padding:40px;
+    border-radius:10px;
+    text-align:center;
+}
+input{
+    width:80%;
+    padding:10px;
+    margin:10px 0;
+    border-radius:5px;
+    border:none;
+}
+button{
+    padding:12px 20px;
+    background:#16a34a;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    color:white;
+}
+button:hover{
+    background:#15803d;
+}
+#error{color:red;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Admin Login</h2>
+<input type="text" id="username" placeholder="Username"><br>
+<input type="password" id="password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+<p id="error"></p>
+</div>
+
+<script>
+function login(){
+    const user=document.getElementById("username").value;
+    const pass=document.getElementById("password").value;
+    const error=document.getElementById("error");
+
+    // Set your admin credentials
+    const adminUser="admin";
+    const adminPass="Safari123";
+
+    if(user===adminUser && pass===adminPass){
+        window.location.href="admin.html";
+    }else{
+        error.innerText="Incorrect username or password!";
+    }
+}
+</script>
+</body>
+</html>
